@@ -4,6 +4,13 @@
 
 Solo Founder Agent Builder turns your preferred coding agent into a proof-driven product engineer.
 
+## EvoMap API Grant Event
+
+Use this as the single public repo for EvoMap participation: verify
+`HomenShum/solo-founder-agent-builder`, then publish the reusable skills in
+[`evomap/skills`](evomap/skills). The event pack keeps ProofLoop and Solo Founder Agent Builder together
+as one repo, one skills surface.
+
 It does not stop when code merely compiles.
 
 It researches what good means, builds the app and its agent, runs the real workflow through the application UI, captures evidence, repairs failures, and only claims completion when the proof verdict passes.
