@@ -1389,6 +1389,23 @@ Which traces, screenshots, videos, exported artifacts, evaluator results, and re
 
 ---
 
+## NodeProof certification bridge
+
+Solo Founder can direct the RALPH workflow while NodeProof independently validates and promotes its evidence:
+
+```text
+npx proofloop solo setup --source ../solo-founder-agent-builder --agent both --install-deps --verify
+npm run sfn -- proofloop export --project . --out .solo/proofloop-interop.json --program-id my-program --goal-id my-goal --actor me --role owner --agent-host codex --tier local_ready --boundary product_path
+npx proofloop solo ingest --file .solo/proofloop-interop.json --write-runner-plan
+npx proofloop solo gate
+```
+
+The exported Solo verdict is advisory. `team_ready` requires an independent NodeProof CI receipt;
+`certification_ready` requires a signed hosted trust-root receipt. See
+[`skills/solo-founder-nodes/references/nodeproof-interop.md`](skills/solo-founder-nodes/references/nodeproof-interop.md).
+Use the repeatable `--promotion-receipt <path>` export option to carry those signed artifacts into
+the next envelope; NodeProof, not Solo, performs the cryptographic promotion decision.
+
 ## Local usage
 
 ### Install

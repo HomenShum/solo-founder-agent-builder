@@ -116,6 +116,16 @@ checks, and a passing proof verdict count. Doctrine: [`references/cli-command-ce
 copyable implementation: [`templates/events/`](templates/events/) and
 [`templates/dashboard/`](templates/dashboard/).
 
+**NodeProof certification bridge:** when NodeProof is installed, export the durable Solo state with
+npm run sfn -- proofloop export, verify it locally, then let npx proofloop solo ingest derive the
+promotion gate. The exported verdict is always advisory. team_ready requires an independent
+NodeProof CI receipt and certification_ready requires a signed hosted trust-root receipt; the
+building agent cannot promote itself. Use the single composed NodeProof Stop hook instead of
+installing a second competing final-answer loop. Doctrine:
+[`references/nodeproof-interop.md`](references/nodeproof-interop.md).
+Feed independent artifacts back through proofloop export --promotion-receipt; do not edit an
+envelope or relabel a normal RALPH receipt as promotion evidence.
+
 ## Context substrate + control plane (required for full autonomy)
 
 The agent must not rely on chat context alone. At `discover`, build or refresh a graph-context receipt

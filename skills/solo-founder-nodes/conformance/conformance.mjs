@@ -11,6 +11,11 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const skill = join(here, ".."); // skills/solo-founder-nodes
+const repo = [
+  join(skill, "..", ".."),
+  join(skill, "..", "..", ".."),
+  join(skill, "..", "..", "..", ".."),
+].find((candidate) => existsSync(join(candidate, "package.json"))) ?? join(skill, "..", "..");
 const read = (rel) => (existsSync(join(skill, rel)) ? readFileSync(join(skill, rel), "utf8") : null);
 
 const results = [];
@@ -20,6 +25,13 @@ const ok = (name, cond, detail = "") => { results.push({ name, pass: !!cond, det
 const skillMd = read("SKILL.md");
 ok("SKILL.md present", !!skillMd);
 ok("SKILL.md frontmatter has name + description", !!skillMd && /\bname:\s*\S/.test(skillMd) && /\bdescription:\s*\S/.test(skillMd));
+const rootPackagePath = join(repo, "package.json");
+const rootPackage = existsSync(rootPackagePath) ? JSON.parse(readFileSync(rootPackagePath, "utf8")) : null;
+const rootScripts = rootPackage?.scripts ?? {};
+const sourceRepoScripts = !!rootScripts.smoke && !!rootScripts.sfn && !!rootScripts.conformance;
+const installedProjectScripts = !!rootScripts["solo:smoke"] && !!rootScripts.sfn && !!rootScripts["solo:conformance"];
+const sfnBin = read("templates/bin/sfn.ts") ?? "";
+ok("root install commands are executable", (sourceRepoScripts || installedProjectScripts) && sfnBin.includes("process.env.INIT_CWD"));
 
 // 2. Directive is pure markdown + carries the semantic contract (loop + 4 non-negotiables).
 const master = read("MASTER_SKILL.md") ?? "";
@@ -33,7 +45,7 @@ ok("4 non-negotiables present", nn.every((n) => M.includes(n)), nn.filter((n) =>
 const nodes = ["1-discover", "2-benchmark", "3-setup", "4-build", "5-adapter", "6-verify", "7-iterate"];
 ok("7 node playbooks present", nodes.every((n) => existsSync(join(skill, "nodes", `${n}.md`))));
 ok("phase order is verify then iterate", /adapter\s*\|\s*wire[\s\S]*\|\s*6\s*\|\s*verify[\s\S]*\|\s*7\s*\|\s*iterate/i.test(master));
-const refs = ["honest-lane", "memory", "context-substrate", "control-plane", "cli-command-center", "host-hooks-fresh-judge", "design-bridge", "agent-chat-ux", "gstack-bridge", "benchmarks", "research", "research-spine", "research-governor", "architecture-governor", "direction-change", "intent-ralph", "idea-tweaks", "component-ralph", "assembly-coherence", "domain-packs", "domain-ralph", "acceptance-compiler", "operation-ralph", "prometheus-mode", "reflex-ralph", "adaptive-budget-policy", "root-cause-patch-contract", "industry-3d-assets", "part-research-ralph", "local-3d-model-ralph"];
+const refs = ["honest-lane", "memory", "context-substrate", "control-plane", "cli-command-center", "host-hooks-fresh-judge", "nodeproof-interop", "design-bridge", "agent-chat-ux", "gstack-bridge", "benchmarks", "research", "research-spine", "research-governor", "architecture-governor", "direction-change", "intent-ralph", "idea-tweaks", "component-ralph", "assembly-coherence", "domain-packs", "domain-ralph", "acceptance-compiler", "operation-ralph", "prometheus-mode", "reflex-ralph", "adaptive-budget-policy", "root-cause-patch-contract", "industry-3d-assets", "part-research-ralph", "local-3d-model-ralph"];
 ok("references present", refs.every((r) => existsSync(join(skill, "references", `${r}.md`))));
 ok("domain pack catalog present", ["3d-assets", "construction-mockups", "manufacturing-parts", "onboarding-docs", "avatar-vtuber", "film-vfx", "game-assets", "finance-nodeagent", "video-remix", "image-editing"].every((d) => existsSync(join(skill, "domains", d, "invariants.md"))));
 
@@ -109,6 +121,7 @@ ok("templates substrate present", [
 ok("context/control directives present", /context-substrate/i.test(master) && /control-plane/i.test(master));
 ok("CLI command center directive present", /CLI command center/i.test(master) && /SoloEvent/i.test(master) && /dashboard --project/i.test(master));
 ok("fresh-context judge and host hooks directive present", /Fresh-context judge/i.test(master) && /hooks install/i.test(master) && /judge current/i.test(master));
+ok("NodeProof interop keeps Solo advisory", /NodeProof certification bridge/i.test(master) && /proofloop export/i.test(master) && /always advisory/i.test(master) && /team_ready/i.test(master));
 ok("external setup gate directive present", /External setup gate/i.test(master) && /deterministic prework/i.test(master) && /server-side secret/i.test(master));
 ok("optional agent host setup directive present", /Optional agent host setup/i.test(master) && /agents openrouter-plan/i.test(master) && /OpenRouter model catalog/i.test(master));
 ok("research-backed implementation directive present", /research-spine/i.test(master) && /research-backed implementation/i.test(master));

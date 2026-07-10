@@ -2,6 +2,7 @@
 // A thin, shell-only wrapper over the SAME code the smoke proves — no new dependencies, no service.
 // It is just a convenience surface; every coding agent can run it because it is a shell command.
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -269,6 +270,7 @@ import {
   startRalphMilestone,
   verifyRalphMilestone,
 } from "../loop/ralphLedger";
+import { exportProofLoopInterop, verifyProofLoopInterop } from "../interop/proofloopInterop";
 import { SoloMemory } from "../memory/localMemory";
 import { exportMemoryToOkf } from "../memory/okfExport";
 import type { RememberInput } from "../memory/types";
@@ -301,6 +303,7 @@ const here = dirname(fileURLToPath(import.meta.url)); // templates/bin
 const templates = join(here, "..");                   // templates
 const skill = join(templates, "..");                  // skills/solo-founder-nodes
 const conformanceMjs = join(skill, "conformance", "conformance.mjs");
+const requireFromSfn = createRequire(import.meta.url);
 
 const jbig = (_k: string, v: unknown) => (typeof v === "bigint" ? Number(v) : v);
 // shell:true only for npm (npm.cmd on Windows); shell:false for node so spaced paths pass as array args.
@@ -309,7 +312,9 @@ const sh = (cmd: string, args: string[], cwd: string, shell = false) =>
 
 function flag(args: string[], name: string, fallback?: string) {
   const i = args.indexOf(name);
-  return i >= 0 ? args[i + 1] : fallback;
+  const value = i >= 0 ? args[i + 1] : fallback;
+  if (name === "--project" && value === "." && process.env.INIT_CWD) return process.env.INIT_CWD;
+  return value;
 }
 
 function flags(args: string[], name: string) {
@@ -616,6 +621,8 @@ const HELP = `sfn - Solo Founder Nodes local CLI   (run via: npm run sfn -- <cmd
   loop doctor [--project <path>]
   loop verify --milestone <R|A|L|P|H> [--project <path>]
   loop complete --milestone <R|A|L|P|H> --receipt <path>... [--project <path>]
+  proofloop export --project <path> --out <file> --program-id <id> --goal-id <id> --actor <id> --role <role> --agent-host <host> --tier <tier> --boundary <boundary> [--promotion-receipt <path>]... [--parent-goal-id <id>] [--session-id <id>] [--max-usd <n>] [--spent-usd <n>] [--no-handoff]
+  proofloop verify --file <file> --project <path>
   phase status|verify --phase <p> [--stage <R|A|L|P|H>] [--project <path>]
   phase complete --phase <p> --stage <R|A|L|P|H> --receipt <id>... [--project <path>]
   phase route --to <phase> --reason <text> [--evidence <path>] [--project <path>]
@@ -745,7 +752,14 @@ async function main() {
   switch (cmd) {
     case "doctor": {
       const nodeOk = Number(process.versions.node.split(".")[0]) >= 18;
-      const deps = existsSync(join(templates, "node_modules"));
+      const deps = ["@libsql/client", "nanoid", "yaml", "zod"].every((dependency) => {
+        try {
+          requireFromSfn.resolve(dependency);
+          return true;
+        } catch {
+          return false;
+        }
+      });
       console.log(`node ${process.versions.node} — ${nodeOk ? "ok" : "TOO OLD (need >= 18)"}`);
       console.log(`deps installed: ${deps ? "yes" : "no — run: npm i"}`);
       console.log(`conformance probe present: ${existsSync(conformanceMjs) ? "yes" : "no"}`);
@@ -984,6 +998,58 @@ async function main() {
         process.exit(0);
       }
       console.error("loop: init | status | resume | pause | events | doctor | start --from <R|A|L|P|H> | verify --milestone <R|A|L|P|H> | complete --milestone <R|A|L|P|H> --receipt <path>...");
+      process.exit(2);
+    }
+    case "proofloop": {
+      const sub = rest[0];
+      if (sub === "export") {
+        const projectPath = flag(rest, "--project");
+        const outFile = flag(rest, "--out");
+        const programId = flag(rest, "--program-id");
+        const goalId = flag(rest, "--goal-id");
+        const actorId = flag(rest, "--actor");
+        const role = flag(rest, "--role");
+        const agentHost = flag(rest, "--agent-host");
+        const tier = flag(rest, "--tier");
+        const boundary = flag(rest, "--boundary");
+        if (!projectPath || !outFile || !programId || !goalId || !actorId || !role || !agentHost || !tier || !boundary) {
+          console.error("proofloop export --project <path> --out <file> --program-id <id> --goal-id <id> --actor <id> --role <role> --agent-host <host> --tier <tier> --boundary <boundary> [--promotion-receipt <path>]... [--parent-goal-id <id>] [--session-id <id>] [--max-usd <n>] [--spent-usd <n>] [--no-handoff]");
+          process.exit(2);
+        }
+        const maxUsd = flag(rest, "--max-usd");
+        const spentUsd = flag(rest, "--spent-usd");
+        const envelope = exportProofLoopInterop({
+          projectPath,
+          outFile,
+          programId,
+          goalId,
+          actorId,
+          role,
+          agentHost,
+          tier,
+          boundary,
+          parentGoalId: flag(rest, "--parent-goal-id"),
+          sessionId: flag(rest, "--session-id"),
+          maxUsd: maxUsd === undefined ? undefined : Number(maxUsd),
+          spentUsd: spentUsd === undefined ? undefined : Number(spentUsd),
+          promotionReceiptPaths: flags(rest, "--promotion-receipt"),
+          includeHandoff: !rest.includes("--no-handoff"),
+        });
+        console.log(JSON.stringify({ out: resolve(outFile), envelope }, jbig, 2));
+        process.exit(0);
+      }
+      if (sub === "verify") {
+        const filePath = flag(rest, "--file");
+        const projectPath = flag(rest, "--project");
+        if (!filePath || !projectPath) {
+          console.error("proofloop verify --file <file> --project <path>");
+          process.exit(2);
+        }
+        const verification = verifyProofLoopInterop({ filePath, projectPath });
+        console.log(JSON.stringify(verification, jbig, 2));
+        process.exit(verification.ok ? 0 : 1);
+      }
+      console.error("proofloop: export | verify");
       process.exit(2);
     }
     case "phase": {
@@ -2244,7 +2310,7 @@ async function main() {
           status: rest.includes("--covered") ? "covered" : "planned",
         });
         const basePack = existing ?? makeDomainPack({
-          goal: flag(rest, "--goal", "User-reported domain failure"),
+          goal: flag(rest, "--goal") ?? "User-reported domain failure",
           domain: fixture.domain,
           status: "planned",
         });

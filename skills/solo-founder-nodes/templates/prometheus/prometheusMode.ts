@@ -467,7 +467,7 @@ function defaultGateStatus(versionIndex: number, required: boolean): PrometheusG
 }
 
 function scoreGates(gates: PrometheusComponentGate[]): number {
-  const points = gates.map((gate) => {
+  const points: number[] = gates.map((gate) => {
     if (gate.status === "pass") return 1;
     if (gate.status === "partial") return 0.55;
     if (gate.status === "planned") return 0.25;

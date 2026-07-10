@@ -4,6 +4,7 @@ __pycache__/
 dist/
 *.zip
 .serena/
+node_modules/
 
 # Upstream SpreadsheetBench (RUCKBReasoning) — nested git clone used as a benchmark template only.
 # Must not be vendored into this skill repo; clone it locally when running the benchmark node.

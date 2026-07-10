@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: solo-founder-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: typecheck / smoke / conformance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install lockfile-pinned dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run substrate smoke
+        run: npm run smoke
+      - name: Run cross-agent conformance
+        run: npm run conformance | tee solo-founder-conformance.txt
+      - name: Verify canonical NodeProof contract digest
+        run: |
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const crypto = require("node:crypto");
+          const path = "skills/solo-founder-nodes/templates/interop/proofloop-solo-interop-v1.schema.json";
+          const schema = JSON.parse(fs.readFileSync(path, "utf8"));
+          const digest = crypto.createHash("sha256").update(JSON.stringify(schema)).digest("hex");
+          const expected = "15c586031558b7cbc68623dc976c5e01f067a847e0dee2cf64970ede86e27ef9";
+          if (digest !== expected) throw new Error("interop schema digest mismatch: " + digest);
+          console.log(digest);
+          NODE
+      - name: Upload conformance receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solo-founder-conformance-${{ github.run_id }}
+          path: solo-founder-conformance.txt
+          if-no-files-found: error

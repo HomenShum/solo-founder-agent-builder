@@ -1,0 +1,20 @@
+{
+  "name": "solo-founder-agent-builder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portable Solo Founder RALPH skill and local proof substrate.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "skills/solo-founder-nodes/templates"
+  ],
+  "scripts": {
+    "test": "npm run typecheck && npm run smoke && node skills/solo-founder-nodes/conformance/conformance.mjs",
+    "typecheck": "tsc -p skills/solo-founder-nodes/templates/tsconfig.json --noEmit",
+    "smoke": "npm --workspace solo-founder-local-substrate run smoke",
+    "sfn": "npm --workspace solo-founder-local-substrate run sfn --",
+    "conformance": "node skills/solo-founder-nodes/conformance/conformance.mjs --run-smoke"
+  }
+}

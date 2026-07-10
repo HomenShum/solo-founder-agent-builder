@@ -1,7 +1,8 @@
 // Turnkey proof of the local substrates. Run: npm i && npm run smoke
 // Every S-mechanism is a pass/fail assertion; the process exits non-zero if any fails.
 import { createClient } from "@libsql/client";
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { SoloLedger } from "./ledger/ledger";
@@ -121,6 +122,11 @@ import {
   startRalphMilestone,
   verifyRalphMilestone,
 } from "./loop/ralphLedger";
+import {
+  PROOFLOOP_SOLO_INTEROP_SCHEMA_DIGEST,
+  exportProofLoopInterop,
+  verifyProofLoopInterop,
+} from "./interop/proofloopInterop";
 import { verifyFreshRoomProofReceipt, type FreshRoomProofReceipt } from "./proof/freshRoomReceipt";
 import { makeReworkLedger, verifyReworkLedger, type ReworkLedger } from "./rework/reworkLedger";
 import { consumeFailureEvents, readReflexIncident, readReflexIncidents } from "./reflex/incidentBroker";
@@ -1710,6 +1716,209 @@ async function main() {
   ralphReceipt("proof-verdict.json", "{\"ok\":true}");
   const goodRalphProof = verifyRalphMilestone(ralphRoot, "P");
   check("RALPH proof milestone accepts passing proof-verdict", goodRalphProof.ok, goodRalphProof.errors.join("; "));
+
+  // ---------------- ProofLoop / Solo advisory interop ----------------
+  console.log("\nProofLoopSoloInterop (advisory export + fail-closed verification):");
+  const interopRoot = mkdtempSync(join(tmpdir(), `solo-proofloop-interop-${process.pid}-`));
+  const git = (...args: string[]) => execFileSync("git", args, {
+    cwd: interopRoot,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    env: {
+      ...process.env,
+      GIT_AUTHOR_DATE: "2026-06-24T00:00:00.000Z",
+      GIT_COMMITTER_DATE: "2026-06-24T00:00:00.000Z",
+    },
+  }).trim();
+  git("init", "--initial-branch=main");
+  git("config", "user.name", "Solo Interop Smoke");
+  git("config", "user.email", "solo-interop-smoke@example.invalid");
+  writeFileSync(join(interopRoot, ".gitignore"), ".solo/\n", "utf8");
+  writeFileSync(join(interopRoot, "README.md"), "# Interop smoke repository\n", "utf8");
+  git("add", ".gitignore", "README.md");
+  git("commit", "-m", "initial candidate");
+  git("remote", "add", "origin", "https://example.invalid/solo-interop-smoke.git");
+  const interopCandidate = git("rev-parse", "HEAD").toLowerCase();
+
+  const interopLoop = createRalphLedger({
+    repoPath: interopRoot,
+    goal: "ship a deterministic advisory proof handoff",
+    now: "2026-06-24T00:01:00.000Z",
+    budgets: { maxUsd: 5, maxRuntimeMs: 60_000, maxModelCalls: 10 },
+  });
+  const interopPaths = ralphPaths(interopRoot);
+  const interopReceipt = (relative: string, body: string) => {
+    const abs = join(interopPaths.soloDir, relative);
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, body, "utf8");
+    return relative;
+  };
+  completeRalphMilestone(interopRoot, "R", [
+    interopReceipt("receipts/R-reality/capability-spec.json", "{\"capability\":\"interop\"}"),
+    interopReceipt("receipts/R-reality/research-spine.json", "{\"sources\":[]}"),
+    interopReceipt("receipts/R-reality/graph-context.json", "{\"nodes\":1}"),
+  ], "2026-06-24T00:02:00.000Z");
+  startRalphMilestone(interopRoot, "A", "2026-06-24T00:03:00.000Z");
+  writeFileSync(interopPaths.proofVerdictPath, "{\"ok\":true,\"reason\":\"local Solo checks passed\"}", "utf8");
+
+  const interopOut = join(interopPaths.soloDir, "proofloop-interop.json");
+  const interopEnvelope = exportProofLoopInterop({
+    projectPath: interopRoot,
+    outFile: interopOut,
+    programId: "program-smoke",
+    goalId: "goal-smoke",
+    parentGoalId: "goal-parent",
+    actorId: " Founder Agent ",
+    role: " Agent ",
+    agentHost: " Codex Desktop ",
+    sessionId: " Session 01 ",
+    tier: "local-ready",
+    boundary: "product-path",
+    spentUsd: 1,
+    now: "2026-06-24T00:04:00.000Z",
+  });
+  const validInterop = verifyProofLoopInterop({ filePath: interopOut, projectPath: interopRoot });
+  check("interop export verifies against frozen schema and receipt bytes", validInterop.ok && validInterop.checkedReceipts === 3, validInterop.errors.join("; "));
+  check(
+    "interop contract uses the canonical parsed-JSON schema digest",
+    interopEnvelope.contract.schemaDigest === PROOFLOOP_SOLO_INTEROP_SCHEMA_DIGEST
+      && PROOFLOOP_SOLO_INTEROP_SCHEMA_DIGEST === "15c586031558b7cbc68623dc976c5e01f067a847e0dee2cf64970ede86e27ef9",
+  );
+  check(
+    "interop export normalizes actor, host, and session provenance",
+    interopEnvelope.actor.actorId === "founder-agent"
+      && interopEnvelope.actor.agentHost === "codex-desktop"
+      && interopEnvelope.actor.sessionId === "session-01",
+  );
+  check(
+    "interop export binds a stable worktree identity",
+    typeof interopEnvelope.repository.worktreeId === "string"
+      && interopEnvelope.repository.worktreeId.startsWith("wt-"),
+  );
+  check(
+    "Solo verdict remains advisory even when its source says ok",
+    interopEnvelope.sourceVerdict.authority === "advisory"
+      && interopEnvelope.sourceVerdict.status === "advisory_pass"
+      && !JSON.stringify(interopEnvelope).includes('"authority":"authoritative"'),
+  );
+  check(
+    "interop emits canonical repo-relative receipt paths with byte digests",
+    interopEnvelope.receipts.every((receipt) => !receipt.path.includes("\\") && !receipt.path.includes(".."))
+      && interopEnvelope.receipts.every((receipt) => receipt.sha256 === sha256(readFileSync(join(interopRoot, receipt.path), "utf8"))),
+  );
+  check(
+    "incomplete RALPH milestones become advisory dependency-ordered handoff tasks",
+    interopEnvelope.handoff?.mode === "advisory"
+      && interopEnvelope.handoff.tasks.map((task) => task.milestone).join("") === "ALPH"
+      && interopEnvelope.handoff.tasks.slice(1).every((task, index) => task.dependsOn?.[0] === interopEnvelope.handoff!.tasks[index].id),
+  );
+
+  git("add", "-f", ".solo/proofloop-interop.json", ".solo/proof-verdict.json", ...interopEnvelope.receipts.map((receipt) => receipt.path));
+  git("commit", "-m", "attach evidence-only proof package");
+
+  const promotionPath = ".proofloop/interop/solo/nodeproof-ci.json";
+  mkdirSync(dirname(join(interopRoot, promotionPath)), { recursive: true });
+  writeFileSync(join(interopRoot, promotionPath), JSON.stringify({
+    schema: "proofloop-solo-trust-root-receipt-v1",
+    algorithm: "Ed25519",
+    keyId: "ci-smoke-key",
+    payload: {
+      schema: "proofloop-solo-trust-payload-v1",
+      issuedAt: "2026-06-24T00:04:30.000Z",
+      candidateCommit: interopCandidate,
+      issuer: { kind: "github-actions", repository: "acme/product" },
+    },
+    signature: "advisory-export-does-not-verify-signatures",
+  }), "utf8");
+  const promotedOut = interopOut;
+  const promotedEnvelope = exportProofLoopInterop({
+    projectPath: interopRoot,
+    outFile: promotedOut,
+    programId: "program-smoke",
+    goalId: "goal-smoke",
+    actorId: "founder-agent",
+    role: "owner",
+    agentHost: "codex",
+    tier: "team_ready",
+    boundary: "product_path",
+    spentUsd: 1,
+    promotionReceiptPaths: [promotionPath],
+    now: "2026-06-24T00:05:00.000Z",
+  });
+  const promotion = promotedEnvelope.receipts.find((receipt) => receipt.kind === "nodeproof-ci");
+  check(
+    "interop carries explicit signed promotion artifacts as required team evidence",
+    promotion?.required === true
+      && promotion.visibility === "team"
+      && promotion.producer === "github-actions"
+      && promotion.verifier === "ci-smoke-key",
+  );
+  check(
+    "promotion exports preserve the signed product candidate across evidence-only commits",
+    promotedEnvelope.repository.candidateCommit === interopCandidate
+      && promotedEnvelope.repository.candidateCommit !== git("rev-parse", "HEAD").toLowerCase(),
+  );
+
+  const writeInteropVariant = (name: string, value: unknown) => {
+    const path = join(interopPaths.soloDir, name);
+    writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+    return verifyProofLoopInterop({ filePath: path, projectPath: interopRoot });
+  };
+
+  const digestTamper = clone(interopEnvelope);
+  digestTamper.receipts[0].sha256 = "0".repeat(64);
+  const digestTamperVerdict = writeInteropVariant("interop-digest-tamper.json", digestTamper);
+  check("interop verifier rejects tampered receipt bytes/digests", !digestTamperVerdict.ok && digestTamperVerdict.errors.some((error) => error.includes("receipt digest mismatch")));
+
+  const traversalTamper = clone(interopEnvelope);
+  traversalTamper.receipts[0].path = "../outside.json";
+  const traversalVerdict = writeInteropVariant("interop-path-traversal.json", traversalTamper);
+  check("interop verifier rejects path traversal", !traversalVerdict.ok && traversalVerdict.errors.some((error) => error.includes("unsafe repo-relative path")));
+
+  const missingPathTamper = clone(interopEnvelope);
+  missingPathTamper.receipts[0].path = ".solo/receipts/R-reality/missing.json";
+  const missingPathVerdict = writeInteropVariant("interop-missing-path.json", missingPathTamper);
+  check("interop verifier rejects missing receipt paths", !missingPathVerdict.ok && missingPathVerdict.errors.some((error) => error.includes("missing path")));
+
+  const schemaDriftTamper = clone(interopEnvelope);
+  schemaDriftTamper.contract.schemaDigest = "0".repeat(64);
+  const schemaDriftVerdict = writeInteropVariant("interop-schema-drift.json", schemaDriftTamper);
+  check("interop verifier rejects schema drift", !schemaDriftVerdict.ok && schemaDriftVerdict.errors.some((error) => error.includes("schema drift")));
+
+  const duplicateReceiptTamper = clone(interopEnvelope);
+  duplicateReceiptTamper.receipts[1].id = duplicateReceiptTamper.receipts[0].id;
+  const duplicateReceiptVerdict = writeInteropVariant("interop-duplicate-receipt.json", duplicateReceiptTamper);
+  check("interop verifier rejects duplicate receipt IDs", !duplicateReceiptVerdict.ok && duplicateReceiptVerdict.errors.some((error) => error.includes("duplicate receipt id")));
+
+  const budgetTamper = clone(interopEnvelope);
+  budgetTamper.budget.spentUsd = budgetTamper.budget.maxUsd + 1;
+  const budgetVerdict = writeInteropVariant("interop-budget-overrun.json", budgetTamper);
+  check("interop verifier rejects budget overruns", !budgetVerdict.ok && budgetVerdict.errors.some((error) => error.includes("budget overrun")));
+
+  const forgedVerdictTamper = clone(interopEnvelope);
+  Object.assign(forgedVerdictTamper.sourceVerdict, { authority: "authoritative", status: "pass" });
+  const forgedVerdict = writeInteropVariant("interop-forged-verdict.json", forgedVerdictTamper);
+  check("interop verifier rejects forged authoritative verdict fields", !forgedVerdict.ok && forgedVerdict.errors.some((error) => error.includes("forged authoritative verdict")));
+
+  const scorerOrderTamper = clone(interopEnvelope);
+  scorerOrderTamper.evaluation = {
+    candidateProducedAt: "2026-06-24T00:06:00.000Z",
+    evaluatorAccessedAt: "2026-06-24T00:05:00.000Z",
+    scorer: { kind: "official", name: "official-smoke", version: "1" },
+  };
+  const scorerOrderVerdict = writeInteropVariant("interop-scorer-order.json", scorerOrderTamper);
+  check("interop verifier rejects official scorer-order violations", !scorerOrderVerdict.ok && scorerOrderVerdict.errors.some((error) => error.includes("official scorer-order violation")));
+
+  const handoffTamper = clone(interopEnvelope);
+  handoffTamper.handoff!.tasks[1].dependsOn = ["missing-handoff-task"];
+  const handoffVerdict = writeInteropVariant("interop-handoff-dependency.json", handoffTamper);
+  check("interop verifier rejects malformed handoff dependencies", !handoffVerdict.ok && handoffVerdict.errors.some((error) => error.includes("malformed handoff dependency")));
+
+  writeFileSync(join(interopRoot, "next-candidate.txt"), "next\n", "utf8");
+  git("add", "next-candidate.txt");
+  git("commit", "-m", "advance candidate");
+  const staleCommitVerdict = verifyProofLoopInterop({ filePath: interopOut, projectPath: interopRoot });
+  check("interop verifier rejects stale candidate SHA", !staleCommitVerdict.ok && staleCommitVerdict.errors.some((error) => error.includes("stale candidate SHA")));
 
   // ---------------- CLI command center: event bus + dashboard + agent matrix ----------------
   console.log("\nCommandCenter (events, hooks, dashboard):");
