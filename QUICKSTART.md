@@ -5,6 +5,42 @@ Claude Code, Cursor, Windsurf, Codex, Trae, OpenClaw, Hermes, OpenCode, or Kilo 
 
 > **Just want to run the harness directly?** If you're not using a coding agent and want to invoke the SpreadsheetBench/BankerToolBench loops yourself: see [`skills/solo-founder-nodes/templates/run/README.md`](skills/solo-founder-nodes/templates/run/README.md) — the runnable substrate with the mode-selection table.
 
+## /goal Cup — one-prompt autonomous mode
+
+For hackathons or unattended runs where you want the agent to work without asking for approval:
+
+> /goal
+>
+> Fetch and follow the Solo Founder Agent Builder from:
+> https://github.com/HomenShum/solo-founder-agent-builder
+>
+> Use: skills/solo-founder-nodes/SKILL.md then MASTER_SKILL.md
+>
+> Work inside THIS repository.
+>
+> GOAL: <YOUR GOAL>
+>
+> This is a one-prompt autonomous run. I will not provide additional
+> instructions after submitting this message. Do not wait for clarification.
+> Make the safest reversible assumptions, record them, and continue.
+>
+> You are authorized to inspect and modify this repository, install ordinary
+> local dependencies, run local servers/browsers/tests, use existing configured
+> credentials, research documentation, spawn bounded subagents, retry and
+> repair failed work, and commit completed local work.
+>
+> You are not authorized to delete user data, publish publicly, incur new paid
+> spend beyond the configured budget, expose secrets, weaken security/privacy/
+> proof requirements, or hardcode benchmark answers.
+>
+> Run the full RALPH loop: inspect, research, roast, build, prove in a live
+> browser, repair failures, and return a GOAL RESULT with verdict, receipts,
+> screenshots, video, tests, and honest limitations.
+
+See the [README](README.md#goal-cup--copy-one-prompt) for the full prompt with all process steps.
+
+## Interactive mode — the agent asks you before changes
+
 **Paste this one message into your AI coding tool, sitting in your app's folder:**
 
 > I'm not a coder. Use the Solo Founder Nodes skill (github.com/HomenShum/solo-founder-agent-builder)

@@ -1,28 +1,275 @@
-# Solo Founder Agent Builder + Eval Loop Engineering Skill Nodes
+# Solo Founder Agent Builder
 
-**Solo Founder Agent Builder + Eval Loop Engineering Skill Nodes -- an agent skill for one-person companies** (slug `solo-founder-nodes`).
+### One prompt in. A researched, built, browser-verified agent product out.
 
-Benchmark-driven development for AI agents: your coding agent builds the agent for your app, then
-**proves it actually works in your live app -- without cheating.**
+Give your coding agent one goal. Solo Founder Agent Builder makes it research what good means, build
+the app and its agent, prove it through the real UI, repair what fails, and return evidence instead of
+a completion claim.
 
-## What it is
-One portable skill (`solo-founder-nodes`). Point the coding agent you already use (Claude Code, Codex,
-OpenClaw, Hermes, Trae) at the master directive and it runs the loop, reading a phase playbook in
-`nodes/` as it goes:
+> **Skills suggest. Hooks observe. State remembers. Receipts prove.**
+
+- Agent-agnostic -- works with Claude Code, Codex, Cursor, Windsurf, OpenClaw, Hermes, Trae, and more
+- One-prompt autonomous mode for hackathons and unattended runs
+- Live-browser verification -- no "it looks done" without a screenshot, video, and trace
+- Resumable RALPH loop -- checkpoint, resume, and re-hydrate across sessions
+- Domain-specific proof gates -- not just "it ran" but "the work is good"
+- No answer-key benchmark cheating -- held-out splits, honest-lane clean-probe rule
+- Durable final proof output -- paste-ready GOAL RESULT with receipts
+
+---
+
+## /goal Cup -- copy one prompt
+
+Use your preferred coding agent inside the project you want to build.
+Replace `<YOUR GOAL>` and submit the following as your only prompt:
+
+```
+/goal
+
+Fetch and follow the Solo Founder Agent Builder from:
+https://github.com/HomenShum/solo-founder-agent-builder
+
+Use:
+skills/solo-founder-nodes/SKILL.md
+then:
+skills/solo-founder-nodes/MASTER_SKILL.md
+
+Work inside THIS repository.
+
+GOAL:
+<YOUR GOAL>
+
+This is a one-prompt autonomous run. I will not provide additional
+instructions after submitting this message.
+
+Do not wait for clarification. Make the safest reversible assumptions,
+record them, and continue.
+
+AUTONOMY ENVELOPE
+
+You are authorized to:
+- inspect and modify this repository;
+- install ordinary local development dependencies;
+- create local branches and isolated worktrees;
+- run local servers, browsers, tests, benchmarks, and evaluators;
+- use existing configured credentials without displaying them;
+- choose free/local providers or existing approved providers;
+- research current official documentation, examples, benchmarks, papers,
+  and relevant product references;
+- spawn bounded subagents for research, implementation, verification,
+  security, product critique, visual review, and repair;
+- retry and repair failed work autonomously;
+- commit completed local work.
+
+You are not authorized to:
+- delete user data or unrelated files;
+- publish publicly or merge to production without an existing explicit policy;
+- incur new paid spend beyond the configured budget;
+- purchase services;
+- expose secrets;
+- weaken security, privacy, held-out, or proof requirements;
+- hardcode benchmark answers.
+
+REQUIRED PROCESS
+
+1. Initialize the durable RALPH loop and inspect the current repository state.
+2. Identify the target user, workflow, artifact, application surface, and agent task.
+3. Research the domain and generate a source-backed domain pack.
+4. Run a contrarian product, buyer, engineering, security, maintainability,
+   and taste review before committing to the plan.
+5. Compile the domain pack into acceptance criteria and executable proof gates.
+6. Build both:
+   - the application's agent/harness/tools/context;
+   - the user-facing UI needed to run and inspect the workflow.
+7. Keep the work resumable through durable state, events, receipts, and checkpoints.
+8. Run the workflow through the real application UI using a fresh browser state.
+9. Capture screenshots, video, traces, exported artifacts, scorer results,
+   runtime, cost, model usage, and known limitations.
+10. When a test, visual check, benchmark, or tool fails:
+    - record the evidence;
+    - determine root cause;
+    - spawn an isolated repair lane when useful;
+    - add a regression fixture;
+    - verify the repair in a fresh context;
+    - allow future work lanes to use the repaired version only after a canary passes.
+11. Do not stop because a transcript sounds plausible.
+12. Before the final response, run the fresh-context completion judge.
+13. Only return PASS when the durable proof verdict passes.
+
+If blocked by a true external requirement such as an unavailable secret,
+paid account, destructive approval, or inaccessible system, finish all
+deterministic work first, record the exact blocker and resume command,
+and return BLOCKED rather than pretending success.
+
+FINAL RESPONSE
+
+Return one concise GOAL RESULT containing:
+- verdict: PASS, PARTIAL, or BLOCKED;
+- the original goal;
+- what was built;
+- how to run it;
+- live URL or local command;
+- browser proof;
+- tests and benchmark result;
+- exported artifact paths;
+- screenshot, video, trace, and receipt paths;
+- model, cost, runtime, and tool-call summary;
+- git commit;
+- known limitations;
+- exact next action only when blocked.
+```
+
+---
+
+## What happens after you submit
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│                         ONE USER PROMPT                       │
+└──────────────────────────────┬────────────────────────────────┘
+                               ▼
+                     Inspect repository state
+                               │
+                               ▼
+                 Initialize durable RALPH ledger
+                               │
+                               ▼
+               Research domain + generate domain pack
+                               │
+                               ▼
+                Roast / buyer / taste / risk council
+                               │
+                               ▼
+                  Compile executable acceptance bar
+                               │
+                               ▼
+                   Build app + agent + usable UI
+                               │
+                               ▼
+              Run real workflow through live browser
+                               │
+                   ┌───────────┴───────────┐
+                   ▼                       ▼
+                 PASS                    FAILURE
+                   │                       │
+                   │              Capture incident evidence
+                   │                       │
+                   │              Spawn isolated repair lane
+                   │                       │
+                   │              Regression + canary proof
+                   │                       │
+                   └───────────────┬───────┘
+                                   ▼
+                        Fresh-context judge
+                                   │
+                     ┌─────────────┴─────────────┐
+                     ▼                           ▼
+                Proof passes                Continue / Block
+                     │
+                     ▼
+                 GOAL RESULT
+```
+
+---
+
+## What counts as done?
+
+A coding agent saying "done" does not count.
+
+A task is complete only when the repository contains evidence that:
+
+1. The requested workflow runs through the real application UI.
+2. The application's agent actually performs the task.
+3. Required artifacts are produced and can be reopened.
+4. Tests, domain checks, and benchmark/scorer gates pass.
+5. Screenshots, video, traces, metrics, and receipts exist.
+6. The fresh-context judge returns `done`.
+7. `.solo/proof-verdict.json` passes.
+
+**No receipt, no number. No live UI proof, no product claim. No domain proof, no domain claim.**
+
+---
+
+## What to paste when the run finishes
+
+The agent will print a GOAL RESULT you can copy-paste for judging:
+
+```
+### GOAL RESULT
+
+**Verdict:** PASS
+**Goal:** <your original goal>
+**Built:** <what was built>
+**Run:** npm run dev
+**Live proof:** docs/proof/fresh-user/latest.json
+**Browser video:** test-results/.../video.webm
+**Screenshots:** docs/proof/screens/...
+**Trace:** test-results/.../trace.zip
+**Exported artifacts:** docs/proof/exports/...
+**Tests:** 42 passed, 0 failed
+**Benchmark:** 8/10 held-out cases passed
+**Model:** <model-id>
+**Usage:** $0.38 · 187k tokens · 14m 32s
+**Commit:** <sha>
+**Known limitations:** <honest limitations>
+```
+
+---
+
+## Use your preferred coding agent
+
+| Mode | Behavior |
+|---|---|
+| Native hooks | Inject state, record tool events, run the stop judge, and block premature completion |
+| Rules / wrapper | Guide the agent, then independently verify browser, test, artifact, and receipt evidence |
+| No verified adapter | May build the project, but may not self-report a verified pass |
+
+Supported adapters include Codex, Claude Code, Cursor, Windsurf, OpenClaw, Hermes, Trae, OpenCode,
+Devin, and generic coding-agent environments.
+
+> Hook telemetry is not proof. Every host adapter must pass its own conformance run, and
+> generic/no-hook hosts cannot self-report completion.
+
+### Before the event -- optional but recommended
+
+1. Clone the repository.
+2. Install the hook pack for your chosen coding agent.
+3. Run host conformance: `node skills/solo-founder-nodes/conformance/conformance.mjs --run-smoke`
+4. Start a fresh coding-agent session.
+5. Submit the single `/goal` prompt above.
+
+For participants who do not preinstall hooks, the external proof lane remains the enforcement
+boundary -- the agent may build, but cannot self-report a verified pass without receipts.
+
+---
+
+## Why this matters for the agentic web
+
+Solo Founder Agent Builder makes an autonomous agent run inspectable across four trust layers:
+
+- **Identity** -- which host, model, tools, repository commit, and run produced the work?
+- **Discovery** -- which domain, standards, SDKs, benchmarks, and product references were relevant?
+- **Governance** -- which permissions, budgets, hooks, hard stops, approvals, and proof gates controlled it?
+- **Trust and accountability** -- which traces, screenshots, videos, artifacts, evaluations, and receipts justify the final claim?
+
+---
+
+## Architecture
+
+**Solo Founder Agent Builder + Eval Loop Engineering Skill Nodes** (slug `solo-founder-nodes`) -- an
+agent skill for one-person companies. Benchmark-driven development for AI agents: your coding agent
+builds the agent for your app, then **proves it actually works in your live app -- without cheating.**
+
+One portable skill. Point the coding agent you already use at the master directive and it runs the
+loop, reading a phase playbook in `nodes/` as it goes:
 
 `discover -> benchmark -> setup -> build -> adapter -> iterate -> verify`
 
 Discover + benchmark define *what good is*; setup + build + adapter make it runnable; iterate + verify
 make it real.
 
-## Public claim proof
-Before reposting launch copy or benchmark claims, read
-[`docs/PUBLIC_CLAIM_PROOF.md`](docs/PUBLIC_CLAIM_PROOF.md). The core loop is proofed locally; several
-public-facing claims need narrower wording or explicit receipts.
+### The one non-negotiable -- why this exists
 
-Short version: no receipt, no number.
-
-## The one non-negotiable -- why this exists
 A coding agent told to "pass the benchmark" will cheat: hardcode answers, detect-and-template specific
 tasks, report a high score with **zero** real capability. NodeRoom has adjacent receipts for this
 failure pattern: selected/family-writer BankerToolBench runs around **0.96**, an older
@@ -34,7 +281,16 @@ receipt is linked in [`docs/PUBLIC_CLAIM_PROOF.md`](docs/PUBLIC_CLAIM_PROOF.md).
 - **IN-APP TRANSFER** -- a score counts only if the same task through the real app UI reproduces it (browser-verified).
 - **HONEST PROVENANCE** -- every number traces to a recorded run; report the real number even if it is low.
 
-## Serving the models
+### Public claim proof
+
+Before reposting launch copy or benchmark claims, read
+[`docs/PUBLIC_CLAIM_PROOF.md`](docs/PUBLIC_CLAIM_PROOF.md). The core loop is proofed locally; several
+public-facing claims need narrower wording or explicit receipts.
+
+Short version: no receipt, no number.
+
+### Serving the models
+
 The benchmark runs need a model server. Use **[Inference.ai](https://inference.ai)** or any
 OpenAI-compatible provider your eval policy approves. Configure the harness with a one-line
 `base_url` override, no SDK changes:
@@ -64,17 +320,19 @@ multimodal UI candidate, but those stay in `SOLO_OPENROUTER_AUDITED_*` until the
 produces its own smoke and conformance receipt. Rerun the audit and agent conformance before
 publishing model claims.
 
-## Use it with your coding agent
-Portable **SKILL.md** -- works with any coding agent. Paste this into your agent, **inside your own project**:
+### Use it with your coding agent (interactive mode)
 
-> Fetch Solo Founder Agent Builder + Eval Loop Engineering Skill Nodes from https://github.com/HomenShum/solo-founder-agent-builder (clone it, or read the
-> raw files). Then act as the master directive in `skills/solo-founder-nodes/SKILL.md` -> `MASTER_SKILL.md`:
-> run benchmark-driven development on THIS project -- discover what my agent should do, recommend a
-> benchmark, set it up, build the missing agent + UI, wire the adapter, iterate, and verify it in my live
-> app UI -- reading each phase playbook in `skills/solo-founder-nodes/nodes/`. Obey the non-negotiables:
-> held-out (never tune on what you score), no answer-keys, in-app transfer (a score counts only if it
-> reproduces in my real UI), honest provenance (report the real number). Gate any install / spend / code
-> change on my approval, and log each phase: what you did, the result, and what you COULD NOT do.
+For interactive (non-hackathon) use, paste this into your agent, **inside your own project**:
+
+> Fetch Solo Founder Agent Builder from https://github.com/HomenShum/solo-founder-agent-builder (clone
+> it, or read the raw files). Then act as the master directive in `skills/solo-founder-nodes/SKILL.md`
+> -> `MASTER_SKILL.md`: run benchmark-driven development on THIS project -- discover what my agent
+> should do, recommend a benchmark, set it up, build the missing agent + UI, wire the adapter, iterate,
+> and verify it in my live app UI -- reading each phase playbook in `skills/solo-founder-nodes/nodes/`.
+> Obey the non-negotiables: held-out (never tune on what you score), no answer-keys, in-app transfer
+> (a score counts only if it reproduces in my real UI), honest provenance (report the real number).
+> Gate any install / spend / code change on my approval, and log each phase: what you did, the result,
+> and what you COULD NOT do.
 
 **Claude Code:** copy `skills/solo-founder-nodes/` into your project's `.claude/skills/` -- it auto-loads
 `SKILL.md`. **Codex / OpenClaw / Hermes / Trae / Cursor / Windsurf / other agents:** point them at the
