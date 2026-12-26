@@ -62,3 +62,11 @@ Scott Hanselman's point maps cleanly: AI does not remove engineering craft; it i
 > **The model writes code. The harness forces architecture, research, proof, and maintainability.**
 
 The preceptor review is how the harness simulates mentorship. It is not a rubber stamp. If the review finds god objects, bad abstractions, or missing tests, the agent must fix them before claiming completion.
+
+
+## Coordinating reviews across live jobs
+
+When many jobs are underway, the [Auto Follow Up skill](../../auto-follow-up/SKILL.md)
+can act as the coordinator: relay this checklist and actionable findings to the current writer,
+then obtain a new independent receipt against the corrected revision. One reviewer approval
+never covers an unreviewed later revision; coordination and verification do not authorize release.

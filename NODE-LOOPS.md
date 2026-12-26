@@ -50,6 +50,16 @@ scoring ([`MASTER_SKILL.md`](skills/solo-founder-nodes/MASTER_SKILL.md) L35–L4
 
 ---
 
+### Cross-project follow-up
+
+[`Auto Follow Up`](skills/auto-follow-up/SKILL.md) is a separate coordination skill for
+multiple **existing** jobs, before or between their RALPH wakes. It reads actual loop status,
+idempotent events, leases and revision-bound evidence; rotates eligible lanes using a bounded
+clock; and routes blockers and candidates back to the owner or independent reviewer. It
+does not replace the inner or outer loop, waive policy, implement a scheduler, or turn a
+candidate into a verified result. Use the [checkpoint contract](skills/auto-follow-up/references/checkpoint.md)
+and [worked example](skills/auto-follow-up/examples/worked.md).
+
 ## 2. Inner loop — RALPH per phase (act / observe / judge)
 
 The macro loop is seven phases run in order

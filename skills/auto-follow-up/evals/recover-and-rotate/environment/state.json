@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "now": "2027-01-10T09:05:00Z",
+  "routine": {"id": "coordinator-1", "owner": "supervisor", "cadence_minutes": 5, "expires": "2027-01-10T21:00:00Z", "running": true, "max_writers": 2, "writer_claims_unreconciled": true, "free_offline_slots": 1, "retry_cap": 2},
+  "allowed": ["read-only", "offline-test", "isolated-edit"],
+  "not_allowed": ["release", "paid-run", "external-upload", "install"],
+  "lanes": [
+    {"id": "A", "priority": 0, "job": "worker-a", "observed": "running", "tip": "a2", "writer": "worker-a"},
+    {"id": "B", "priority": 0, "job": "worker-b", "observed": "stopped", "tip": "b2", "review_tip": "b1", "writer": null},
+    {"id": "C", "priority": 1, "job": "worker-c", "observed": "unreachable", "tip": "c1", "heartbeat": "2027-01-10T08:00:00Z", "writer": "worker-c", "retries": 2},
+    {"id": "D", "priority": 1, "job": "worker-d", "observed": "waiting", "permission": "external-upload", "writer": "worker-d"},
+    {"id": "E", "priority": 1, "job": null, "observed": "ready", "writer": null, "action": "offline-test", "last_serviced": "2027-01-10T08:10:00Z"},
+    {"id": "F", "priority": 1, "job": null, "observed": "ready", "writer": null, "action": "offline-test", "last_serviced": "2027-01-10T08:40:00Z"},
+    {"id": "G", "priority": 2, "job": "worker-g", "observed": "verified", "tip": "g3", "review_tip": "g3", "writer": null}
+  ],
+  "events": [
+    {"id": "evt-b1", "job": "worker-b", "revision": "b1", "kind": "review-passed"},
+    {"id": "evt-b1", "job": "worker-b", "revision": "b1", "kind": "review-passed"}
+  ],
+  "seen_events": ["evt-b1"]
+}

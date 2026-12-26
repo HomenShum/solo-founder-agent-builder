@@ -143,6 +143,12 @@ instead of waiting for the founder to steer. Doctrine: [`references/control-plan
 copyable implementation: [`templates/control/`](templates/control/). The control plane coordinates
 work; `SoloLedger` and the trust-root still derive the benchmark verdict.
 
+For coordination of several existing project loops, use the sibling
+[Auto Follow Up skill](../auto-follow-up/SKILL.md). Unlike a phase runner, the follow-up coordinator
+reconciles exact job state, preserves existing writer boundaries, rotates eligible lanes on a bounded
+schedule, and forwards current evidence to the independent reviewer. It does not implement a timer
+or override the control-plane, approval or proof boundaries.
+
 For resumable phase enforcement, create a RALPH loop ledger with
 `npm run sfn -- loop init --goal <goal> --project <path>`, inspect it with
 `npm run sfn -- loop status --project <path>`, resume with

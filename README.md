@@ -1406,6 +1406,22 @@ The exported Solo verdict is advisory. `team_ready` requires an independent Node
 Use the repeatable `--promotion-receipt <path>` export option to carry those signed artifacts into
 the next envelope; NodeProof, not Solo, performs the cryptographic promotion decision.
 
+## Auto Follow Up: coordinate work already underway
+
+When multiple high-priority jobs are active, use
+[`skills/auto-follow-up/SKILL.md`](skills/auto-follow-up/SKILL.md) as a portable coordinator method
+alongside the [senior-engineer preceptor review](skills/solo-founder-nodes/references/preceptor-review.md).
+It inventories actual jobs, reuses existing routines and writer leases, rotates eligible work,
+routes candidates to independent review, and ends at a bounded checkpoint.
+
+For example, request one authorized follow-up routine for 12 hours, with a five-minute cadence,
+scoped approvals, and per-lane retry limits. This is an example, not an included scheduler or a
+promise of continuous execution. Use the host's supported durable triggers, or save a restart
+checkpoint if none exist. See the [synthetic example](skills/auto-follow-up/examples/worked.md).
+
+Run `npm run follow-up:check` for the offline fixture's no-op/oracle sanity checks. It does not
+test a live agent, scheduler, or provider.
+
 ## Local usage
 
 ### Install

@@ -39,3 +39,17 @@ The skill ships with a **worked example** in [`skills/solo-founder-nodes/templat
 the same loop wrapped around a public spreadsheet benchmark (SpreadsheetBench), with one task
 genuinely solved and one honestly failed. It exists to show the *shape* of an adapter; it is **not**
 "what the skill does." For your own app the skill picks or builds the right adapter for you.
+
+
+## Keep several existing jobs moving
+
+Give your lead agent the [Auto Follow Up skill](skills/auto-follow-up/SKILL.md) and a bounded request:
+
+> For the next 12 hours, coordinate my already-started high-priority jobs. Check the actual
+> current workers and revisions first. Reuse an authorized routine, keep one writer per
+> artifact, rotate independent work, request independent review and report meaningful
+> milestones or hard blockers. At expiry, save what remains and stop the routine.
+> If the host cannot schedule durable wakes, tell me what will actually continue.
+
+This does not launch a second team, waive approvals, or replace the evidence gates in the
+main product loop.

@@ -61,6 +61,11 @@ worktree leases, improvement candidates). Specs:
 [`references/control-plane.md`](references/control-plane.md); templates in
 [`templates/context/`](templates/context/) and [`templates/control/`](templates/control/).
 
+**Auto Follow Up:** when coordinating several already-running jobs, use the sibling
+[`auto-follow-up` skill](../auto-follow-up/SKILL.md). Reconcile the exact job/lease and evidence
+before resuming, rotate eligible lanes fairly, and keep a bounded routine. This does not override
+founder policy or independent proof gates.
+
 **Command center:** use `npm run sfn -- dashboard --project <path>` as the clean visualization of the
 loop. Hooks observe the agent; receipts prove the work; the CLI makes the whole loop visible. Normalize
 agent telemetry into `.solo/events.jsonl` with `SoloEvent`, inspect adapters with
