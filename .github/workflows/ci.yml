@@ -30,6 +30,8 @@ jobs:
         run: npm run typecheck
       - name: Run substrate smoke
         run: npm run smoke
+      - name: Check Auto Follow Up fixture sanity
+        run: npm run follow-up:check
       - name: Run cross-agent conformance
         run: npm run conformance | tee solo-founder-conformance.txt
       - name: Verify canonical NodeProof contract digest

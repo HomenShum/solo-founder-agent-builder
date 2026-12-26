@@ -11,7 +11,8 @@
     "skills/solo-founder-nodes/templates"
   ],
   "scripts": {
-    "test": "npm run typecheck && npm run smoke && node skills/solo-founder-nodes/conformance/conformance.mjs",
+    "test": "npm run typecheck && npm run smoke && node skills/solo-founder-nodes/conformance/conformance.mjs && npm run follow-up:check",
+    "follow-up:check": "node skills/auto-follow-up/evals/check.mjs",
     "typecheck": "tsc -p skills/solo-founder-nodes/templates/tsconfig.json --noEmit",
     "smoke": "npm --workspace solo-founder-local-substrate run smoke",
     "sfn": "npm --workspace solo-founder-local-substrate run sfn --",
