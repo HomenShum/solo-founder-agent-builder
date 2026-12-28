@@ -18,6 +18,7 @@ idempotent events, worktree lease and receipts; do not introduce a second contro
 - Record one coordinator, one outcome owner per lane, priority, dependencies, allowed actions, capacity, next eligible time, exact acceptance criteria and expiry with time zone. Read existing scheduled tasks before creating anything.
 - Agree on a bounded schedule or supported event callback. For example, one owner-authorized check every five minutes for twelve hours, with a fixed end, concurrency limit and retry cap. These are example values: adapt to the task, host limits and resource budget. Reuse the existing routine rather than creating one per lane. Without durable scheduling capability, say what can actually continue and save a restart checkpoint.
 - The coordinator monitors and hands off; it does not become a second writer. A role or prompt cannot grant permission, elevate a sandbox, change a budget, or approve a release.
+- Before dispatch, use the [Preceptor routing and coordination guidance](../solo-founder-nodes/references/preceptor-review.md#choosing-and-coordinating-reviewers) to bind the lane to authorized project/account/environment and current usage scope. Reserve reviewer capacity without duplicating the product loop or importing another account's quota.
 
 ## 2. Reconcile on every wake
 

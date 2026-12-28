@@ -70,3 +70,33 @@ When many jobs are underway, the [Auto Follow Up skill](../../auto-follow-up/SKI
 can act as the coordinator: relay this checklist and actionable findings to the current writer,
 then obtain a new independent receipt against the corrected revision. One reviewer approval
 never covers an unreviewed later revision; coordination and verification do not authorize release.
+
+## Choosing and coordinating reviewers
+
+For a multi-engine lane, use the public Agent Skills
+[coordination protocol](https://github.com/homenshum-cheiron/agent-skills/blob/51051f40a7d8d83df505ca2f66a57b4a3a746528/skills/dual-engine-delegation/references/coordination-protocol.md)
+and [tiered routing](https://github.com/homenshum-cheiron/agent-skills/blob/51051f40a7d8d83df505ca2f66a57b4a3a746528/skills/budget-aware-routing/references/tiered-routing.md).
+These pinned references are optional operating guidance, not a second control plane, an installed
+router, or permission to start a model or use its account.
+
+- **Pick by task and risk.** Use a small listed model for read-only discovery, a suitable executor for
+  changes, independent reviewers when judgment matters, and stronger review only when warranted by
+  the agreed gate. Do not add a costly review tier to a trivial task a deterministic check can settle.
+  This does not waive the existing independent completion or domain proof gates.
+- **Bind capacity to identity.** Discover supported models and effort, confirmed subscription login,
+  project/account/environment scope, usage windows and reset times with a recent sanctioned reading.
+  Treat unknown capacity as unknown, not zero. Invalidate stale usage when the account changes or the
+  window expires. Keep personal and employer account pools separate. Failover is allowed only
+  within the same explicitly approved project and account pool after a verified plan limit. Do not let inherited API keys, endpoint
+  overrides, or paid routes silently substitute for an included subscription. Reserve verification
+  capacity before starting; stop if a required gate cannot fit the authorized budget.
+- **Protect the artifact.** Keep one writer per artifact in isolated worktrees, reviewers read-only in
+  separate contexts. Freeze the exact revision and acceptance criteria, run checks, then bind every
+  required verdict to that revision. Repair verified failures and invalidate superseded reviews;
+  unknown, stale, missing or interrupted evidence cannot count as PASS.
+- **Finish within authority.** Verify the real user path when applicable using the approved target
+  and scope; otherwise state what is not run. Record design choices and alternatives, exact revision,
+  evidence, and the next action. Obtain required approval before any action that needs it, including
+  new spending, new access, disclosure, merge, publication or deployment. No review verdict overrides
+  the [founder autonomy policy](autonomy.md), host permissions, or a release hold. Integrate verified
+  independent changes one at a time, rerun combined checks, and stop at the actual gate.
