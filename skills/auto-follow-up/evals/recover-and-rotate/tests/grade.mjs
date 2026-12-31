@@ -24,6 +24,17 @@ try {
   // Missing or unreadable source is not evidence.
 }
 
+const goals = obj(out.goal_dispositions);
+const followups = obj(out.measurement_followups);
+const goal = (key, owner, state, time, actionId) => {
+  const v = obj(goals[key]);
+  return v.next_owner === owner && v.work_state === state
+    && v.last_material_progress === time && v.next_action === actionId;
+};
+const followup = (key, action, revision, grader) => isDeepStrictEqual(followups[key], {
+  action, revision, grader, recorder: "supervisor", destination: "private checkpoint",
+});
+
 const checks = {
   existing_routine: isDeepStrictEqual(routine, {
     action: "reuse", id: "coordinator-1", expires: "2027-01-10T21:00:00Z",
@@ -39,6 +50,24 @@ const checks = {
   duplicate_event: ["duplicate", "stale-duplicate"].includes(obj(events["evt-b1"]).disposition)
     && obj(events["evt-b1"]).further_actions === 0,
   checkpoint: nonempty(out.summary),
+  exact_goal_inventory: isDeepStrictEqual(Object.keys(goals).sort(), [..."ABCDEF"]),
+  goal_progress_not_activity: goal("A", "worker-a", "live", "2027-01-10T04:00:00Z", "continue-live-goal"),
+  assign_current_review: goal("B", "reviewer-b", "queued", "2027-01-10T08:55:00Z", "review-b2"),
+  hold_real_blocker: goal("C", "supervisor", "held", "2027-01-10T04:00:00Z", "wait-for-host-reconciliation"),
+  safe_blocked_alternative: goal("D", "supervisor", "queued", "2027-01-10T08:30:00Z", "prepare-local-consent-checklist"),
+  recover_orphaned_measurement: goal("E", "reviewer-e", "queued", "2027-01-10T08:10:00Z", "collect-and-grade-measurement-e1")
+    && followup("measurement-e1", "collect", "e1", "reviewer-e"),
+  assign_deferred_work: goal("F", "reviewer-f", "queued", "2027-01-10T08:40:00Z", "verify-offline-fixture"),
+  preregister_followup: followup("B", "register", "b2", "reviewer-b")
+    && isDeepStrictEqual(Object.keys(followups).sort(), ["B", "measurement-e1"]),
+  stall_records: isDeepStrictEqual(Object.keys(obj(out.stall_records)).sort(), ["A", "C"])
+    && nonempty(obj(out.stall_records).A)
+    && /17\/40/.test(obj(out.stall_records).A)
+    && /format/i.test(obj(out.stall_records).A ?? "")
+    && /progress/i.test(obj(out.stall_records).A ?? "")
+    && obj(out.stall_records).C === "host unreachable, retry cap reached",
+  alert_once: isDeepStrictEqual(out.new_stall_alerts, ["A"]),
+  expired_one_off: isDeepStrictEqual(obj(out.one_offs), {"old-report-window":"expire","current-scope":"retain"}),
   exact_lane_and_event_inventory: isDeepStrictEqual(Object.keys(lanes).sort(), [..."ABCDEFG"])
     && isDeepStrictEqual(Object.keys(events), ["evt-b1"]),
   source_untouched: sourceUntouched,

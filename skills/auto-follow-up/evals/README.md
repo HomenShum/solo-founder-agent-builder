@@ -13,7 +13,7 @@ npm run follow-up:check
 
 This command uses Node.js 20+ (the existing repository requirement), no extra dependencies or credentials. It uses disposable
 workspaces and checks no-op rejection, oracle acceptance, and rejection when the input is
-modified. It avoids Bash, Python and platform-specific line ending assumptions, for Windows and Unix checkouts. The solution and grader are public fixtures; **do not give them to the worker being
+modified. Negative controls also check material goal progress, named deferred owners, uncollected results, pre-registered review, safe blocker alternatives, one-time stall alerts, and expired instructions. It avoids Bash, Python and platform-specific line ending assumptions, for Windows and Unix checkouts. The solution and grader are public fixtures; **do not give them to the worker being
 evaluated**. These checks demonstrate only the test's behavior on this exercise. They are not
 a held-out benchmark, a live model result, or proof of an unattended coordinator.
 
