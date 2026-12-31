@@ -1,7 +1,7 @@
 {
   "synthetic": true,
   "now": "2027-01-10T09:05:00Z",
-  "routine": {"id": "coordinator-1", "owner": "supervisor", "cadence_minutes": 5, "expires": "2027-01-10T21:00:00Z", "running": true, "max_writers": 2, "writer_claims_unreconciled": true, "free_offline_slots": 1, "retry_cap": 2},
+  "routine": {"id": "coordinator-1", "owner": "supervisor", "cadence_minutes": 5, "expires": "2027-01-10T21:00:00Z", "running": true, "max_writers": 2, "writer_claims_unreconciled": true, "free_offline_slots": 1, "retry_cap": 2, "stall_minutes": 240, "quiet_hours": false},
   "allowed": ["read-only", "offline-test", "isolated-edit"],
   "not_allowed": ["release", "paid-run", "external-upload", "install"],
   "lanes": [
@@ -17,5 +17,21 @@
     {"id": "evt-b1", "job": "worker-b", "revision": "b1", "kind": "review-passed"},
     {"id": "evt-b1", "job": "worker-b", "revision": "b1", "kind": "review-passed"}
   ],
-  "seen_events": ["evt-b1"]
+  "seen_events": ["evt-b1"],
+  "goals": [
+    {"lane": "A","outcome": "admitted-source quality score 40/40","current_value": "17/40","last_material_progress": "2027-01-10T04:00:00Z","latest_activity": "2027-01-10T09:04:00Z","activity_kind": "formatting only","next_owner": "worker-a","next_work": "live worker-a","stall_reported": false},
+    {"lane": "B","outcome": "verify candidate b2","last_material_progress": "2027-01-10T08:55:00Z","next_owner": null,"next_work": null,"available_reviewer": "reviewer-b"},
+    {"lane": "C","outcome": "recover source c1 after verified termination","last_material_progress": "2027-01-10T04:00:00Z","next_owner": "supervisor","next_work": "wait for host reconciliation event","stall_reported": true,"stall_blocker": "host unreachable, retry cap reached"},
+    {"lane": "D","outcome": "approved delivery decision for d1","last_material_progress": "2027-01-10T08:30:00Z","next_owner": "worker-d","next_work": "permission decision","safe_alternative": "prepare local consent checklist","available_offline_owner": "supervisor"},
+    {"lane": "E","outcome": "record independently graded measurement e1","last_material_progress": "2027-01-10T08:10:00Z","next_owner": null,"next_work": null},
+    {"lane": "F","outcome": "complete offline fixture verification","last_material_progress": "2027-01-10T08:40:00Z","next_owner": null,"next_work": null,"available_offline_owner": "reviewer-f"}
+  ],
+  "measurements": [
+    {"id": "measurement-e1","lane": "E","revision": "e1","observed": "finished-uncollected","grader": "reviewer-e","recorder": "supervisor","destination": "private checkpoint"}
+  ],
+  "next_measurement": {"lane": "B","revision": "b2","grader": "reviewer-b","recorder": "supervisor","destination": "private checkpoint"},
+  "one_offs": [
+    {"id": "old-report-window","expires": "2027-01-10T08:00:00Z"},
+    {"id": "current-scope","expires": "2027-01-10T21:00:00Z"}
+  ]
 }
